@@ -29,12 +29,13 @@ export function FavoriteCard({ coin }) {
       <View style={styles.card}>
         <View style={styles.topRow}>
           <Image source={coin.image} style={styles.logo} contentFit="cover" />
-          <Ionicons name="star" size={14} color={AppColors.textMuted} />
+          <Ionicons name="star" size={14} color={AppColors.primary} />
         </View>
         <Text style={styles.symbol}>{coin.symbol?.toUpperCase()}</Text>
-        <Text style={[styles.price, { color: isPositive ? AppColors.positive : AppColors.negative }]}>
-          {formatPrice(coin.current_price)}
+        <Text style={[styles.change, { color: isPositive ? AppColors.positive : AppColors.negative }]}>
+          {isPositive ? '+' : ''}{(coin.price_change_percentage_24h ?? 0).toFixed(2)}%
         </Text>
+        <Text style={styles.price}>{formatPrice(coin.current_price)}</Text>
       </View>
     </Pressable>
   );
@@ -42,14 +43,12 @@ export function FavoriteCard({ coin }) {
 
 const styles = StyleSheet.create({
   card: {
-    width: 130,
+    width: 120,
     backgroundColor: AppColors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: AppColors.border,
+    borderRadius: 8,
     padding: 12,
-    gap: 6,
-    marginRight: 12,
+    gap: 4,
+    marginRight: 10,
   },
   topRow: {
     flexDirection: 'row',
@@ -57,17 +56,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   logo: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
   },
   symbol: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
     color: AppColors.textPrimary,
+    marginTop: 4,
+  },
+  change: {
+    fontSize: 12,
+    fontWeight: '600',
   },
   price: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 12,
+    color: AppColors.textMuted,
   },
 });

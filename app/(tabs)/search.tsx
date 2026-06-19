@@ -34,7 +34,7 @@ export default function SearchScreen() {
   async function onRefresh() {
     setRefreshing(true);
     try {
-      const data = await getCryptoMarkets();
+      const data = await getCryptoMarkets(50, { force: true });
       setCryptos(data);
     } catch (e) {
       setError(e.message);
@@ -85,10 +85,11 @@ export default function SearchScreen() {
             {/* Header */}
             <View style={styles.titleRow}>
               <View style={styles.logoRow}>
-                <Ionicons name="pulse" size={28} color={AppColors.primary} />
+                <View style={styles.logoBadge}>
+                  <Ionicons name="pulse" size={22} color={AppColors.background} />
+                </View>
                 <Text style={styles.appName}>CryptoPulse</Text>
               </View>
-              <Ionicons name="settings-outline" size={22} color={AppColors.textMuted} />
             </View>
 
             {/* SearchBar con botón filtros */}
@@ -157,19 +158,16 @@ export default function SearchScreen() {
 
             {/* Título resultados */}
             <View style={styles.resultsHeader}>
-              <View>
-                <Text style={styles.resultsTitle}>Resultados del</Text>
-                <Text style={styles.resultsTitle}>Mercado</Text>
-              </View>
+              <Text style={styles.resultsTitle}>Resultados</Text>
               <View style={styles.volBadge}>
-                <Text style={styles.volLabel}>24H VOL:</Text>
+                <Text style={styles.volLabel}>VOL 24H</Text>
                 <Text style={styles.volValue}>{formatVolume(totalVolume)}</Text>
               </View>
             </View>
           </View>
         }
         renderItem={({ item }) => <CryptoCard coin={item} />}
-        ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        ItemSeparatorComponent={null}
       />
     </View>
   );
@@ -181,7 +179,7 @@ const styles = StyleSheet.create({
     backgroundColor: AppColors.background,
   },
   list: {
-    padding: 16,
+    paddingHorizontal: 16,
     paddingBottom: 32,
   },
   center: {
@@ -190,8 +188,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerContent: {
-    gap: 16,
-    marginBottom: 16,
+    gap: 14,
+    marginBottom: 4,
+    paddingTop: 8,
   },
   titleRow: {
     flexDirection: 'row',
@@ -203,30 +202,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
+  logoBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    backgroundColor: AppColors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   appName: {
-    fontSize: 26,
+    fontSize: 22,
     fontWeight: '700',
     color: AppColors.textPrimary,
   },
   searchRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
     alignItems: 'center',
   },
   searchContainer: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: AppColors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: AppColors.border,
-    paddingHorizontal: 14,
-    height: 48,
+    backgroundColor: AppColors.surfaceHigh,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    height: 40,
   },
   searchInput: {
     flex: 1,
-    fontSize: 16,
+    fontSize: 14,
     color: AppColors.textPrimary,
   },
   filterButton: {
@@ -234,33 +239,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     backgroundColor: AppColors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: AppColors.border,
+    borderRadius: 8,
     paddingHorizontal: 12,
-    height: 48,
+    height: 40,
   },
   filterText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '700',
     color: AppColors.primary,
     letterSpacing: 0.5,
   },
   filterPanel: {
-    gap: 12,
+    gap: 10,
   },
   filterSection: {
     backgroundColor: AppColors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: AppColors.border,
+    borderRadius: 8,
     padding: 14,
     gap: 10,
   },
   filterLabel: {
     fontSize: 11,
     fontWeight: '500',
-    letterSpacing: 1,
+    letterSpacing: 0.5,
     color: AppColors.textMuted,
     fontFamily: Fonts?.mono,
   },
@@ -272,17 +273,17 @@ const styles = StyleSheet.create({
   priceInput: {
     flex: 1,
     backgroundColor: AppColors.surfaceHigh,
-    borderRadius: 8,
+    borderRadius: 6,
     padding: 10,
-    fontSize: 15,
+    fontSize: 14,
     color: AppColors.textPrimary,
   },
   priceDash: {
     color: AppColors.textMuted,
-    fontSize: 18,
+    fontSize: 16,
   },
   favSection: {
-    gap: 12,
+    gap: 10,
   },
   favHeader: {
     flexDirection: 'row',
@@ -290,23 +291,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   favTitle: {
-    fontSize: 22,
+    fontSize: 16,
     fontWeight: '700',
     color: AppColors.textPrimary,
   },
   favSeeAll: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
     color: AppColors.primary,
-    letterSpacing: 0.5,
   },
   resultsHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
+    paddingTop: 4,
   },
   resultsTitle: {
-    fontSize: 22,
+    fontSize: 16,
     fontWeight: '700',
     color: AppColors.textPrimary,
   },
@@ -314,14 +315,14 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   volLabel: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '500',
-    letterSpacing: 1,
+    letterSpacing: 0.5,
     color: AppColors.textMuted,
     fontFamily: Fonts?.mono,
   },
   volValue: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
     color: AppColors.textPrimary,
   },

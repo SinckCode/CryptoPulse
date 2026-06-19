@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CryptoCard } from '@/components/crypto-card';
@@ -27,37 +27,46 @@ export default function MarketScreen() {
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
 
-  // Carga inicial de datos
+  async function loadData(force = false) {
+    const markets = await getCryptoMarkets(50, { force });
+    const global = await getGlobalData({ force });
+    setCryptos(markets);
+    setGlobalData(global);
+  }
+
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError(null);
 
-    Promise.all([getCryptoMarkets(), getGlobalData()])
-      .then(([markets, global]) => {
-        if (active) {
-          setCryptos(markets);
-          setGlobalData(global);
-        }
-      })
+    loadData()
       .catch((e) => active && setError(e.message))
       .finally(() => active && setLoading(false));
 
     return () => { active = false; };
   }, []);
 
-  // Pull-to-refresh
   async function onRefresh() {
     setRefreshing(true);
     setError(null);
     try {
-      const [markets, global] = await Promise.all([getCryptoMarkets(), getGlobalData()]);
-      setCryptos(markets);
-      setGlobalData(global);
+      await loadData(true);
     } catch (e) {
       setError(e.message);
     } finally {
       setRefreshing(false);
+    }
+  }
+
+  async function onRetry() {
+    setLoading(true);
+    setError(null);
+    try {
+      await loadData(true);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -78,8 +87,13 @@ export default function MarketScreen() {
 
   if (error) {
     return (
-      <View style={[styles.center, { backgroundColor: AppColors.background }]}>
-        <Text style={styles.errorText}>Error: {error}</Text>
+      <View style={[styles.center, { backgroundColor: AppColors.background, paddingTop: insets.top }]}>
+        <Ionicons name="cloud-offline-outline" size={48} color={AppColors.textMuted} />
+        <Text style={styles.errorTitle}>No se pudieron cargar los datos</Text>
+        <Text style={styles.errorText}>{error}</Text>
+        <Pressable style={styles.retryButton} onPress={onRetry}>
+          <Text style={styles.retryText}>Reintentar</Text>
+        </Pressable>
       </View>
     );
   }
@@ -99,26 +113,24 @@ export default function MarketScreen() {
         onRefresh={onRefresh}
         ListHeaderComponent={
           <View style={styles.header}>
-            {/* Header con logo y nombre */}
             <View style={styles.titleRow}>
               <View style={styles.logoRow}>
-                <Ionicons name="pulse" size={28} color={AppColors.primary} />
+                <View style={styles.logoBadge}>
+                  <Ionicons name="pulse" size={22} color={AppColors.background} />
+                </View>
                 <Text style={styles.appName}>CryptoPulse</Text>
               </View>
-              <Ionicons name="settings-outline" size={22} color={AppColors.textMuted} />
             </View>
 
-            {/* Barra de búsqueda */}
             <SearchBar value={search} onChangeText={setSearch} />
 
-            {/* Estadísticas globales */}
             <View style={styles.statsRow}>
               <StatCard
                 label="Cap. Mercado"
                 value={formatLargeNumber(totalMarketCap)}
                 change={Number(marketCapChange.toFixed(1))}
               />
-              <View style={{ width: 12 }} />
+              <View style={{ width: 10 }} />
               <StatCard
                 label="Volumen 24H"
                 value={formatLargeNumber(totalVolume)}
@@ -126,12 +138,15 @@ export default function MarketScreen() {
               />
             </View>
 
-            {/* Título de sección */}
-            <Text style={styles.sectionTitle}>Market</Text>
+            <View style={styles.tableHeader}>
+              <Text style={[styles.tableHeaderText, { flex: 1 }]}>Nombre</Text>
+              <Text style={styles.tableHeaderText}>Último precio</Text>
+              <Text style={[styles.tableHeaderText, styles.tableHeaderChange]}>24h</Text>
+            </View>
           </View>
         }
         renderItem={({ item }) => <CryptoCard coin={item} />}
-        ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        ItemSeparatorComponent={null}
       />
     </View>
   );
@@ -143,12 +158,13 @@ const styles = StyleSheet.create({
     backgroundColor: AppColors.background,
   },
   list: {
-    padding: 16,
+    paddingHorizontal: 16,
     paddingBottom: 32,
   },
   header: {
-    gap: 16,
-    marginBottom: 16,
+    gap: 14,
+    marginBottom: 4,
+    paddingTop: 8,
   },
   titleRow: {
     flexDirection: 'row',
@@ -160,26 +176,68 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
+  logoBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    backgroundColor: AppColors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   appName: {
-    fontSize: 26,
+    fontSize: 22,
     fontWeight: '700',
     color: AppColors.textPrimary,
   },
   statsRow: {
     flexDirection: 'row',
   },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: AppColors.textPrimary,
+  tableHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+    paddingTop: 8,
+    paddingBottom: 4,
+  },
+  tableHeaderText: {
+    fontSize: 11,
+    color: AppColors.textMuted,
+    fontWeight: '500',
+  },
+  tableHeaderChange: {
+    width: 72,
+    textAlign: 'right',
+    marginLeft: 12,
   },
   center: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingHorizontal: 32,
+    gap: 12,
+  },
+  errorTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: AppColors.textPrimary,
+    textAlign: 'center',
   },
   errorText: {
-    color: AppColors.negative,
-    fontSize: 16,
+    color: AppColors.textMuted,
+    fontSize: 14,
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+  retryButton: {
+    marginTop: 8,
+    backgroundColor: AppColors.primary,
+    paddingHorizontal: 28,
+    paddingVertical: 12,
+    borderRadius: 8,
+  },
+  retryText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: AppColors.background,
   },
 });

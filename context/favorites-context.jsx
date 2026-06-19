@@ -12,20 +12,24 @@ const FavoritesContext = createContext({
 
 export function FavoritesProvider({ children }) {
   const [favorites, setFavorites] = useState([]);
+  const [loaded, setLoaded] = useState(false);
 
-  // Cargar favoritos guardados al iniciar
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY).then((stored) => {
-      if (stored) {
-        setFavorites(JSON.parse(stored));
-      }
-    });
+    AsyncStorage.getItem(STORAGE_KEY)
+      .then((stored) => {
+        if (stored) {
+          setFavorites(JSON.parse(stored));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoaded(true));
   }, []);
 
-  // Guardar en AsyncStorage cada vez que cambian
   useEffect(() => {
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
-  }, [favorites]);
+    if (!loaded) return;
+
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(favorites)).catch(() => {});
+  }, [favorites, loaded]);
 
   function addFavorite(id) {
     setFavorites((prev) => {

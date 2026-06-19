@@ -1,38 +1,38 @@
 import { Platform } from 'react-native';
 
-// Paleta CryptoPulse — tema oscuro estilo trading
+// Paleta CryptoPulse — estilo Binance
 export const Colors = {
   light: {
-    text: '#DAE3EE',
-    background: '#0B141C',
-    tint: '#58A6FF',
-    icon: '#8B919D',
-    tabIconDefault: '#8B919D',
-    tabIconSelected: '#58A6FF',
+    text: '#EAECEF',
+    background: '#181A20',
+    tint: '#F0B90B',
+    icon: '#848E9C',
+    tabIconDefault: '#848E9C',
+    tabIconSelected: '#F0B90B',
   },
   dark: {
-    text: '#DAE3EE',
-    background: '#0B141C',
-    tint: '#58A6FF',
-    icon: '#8B919D',
-    tabIconDefault: '#8B919D',
-    tabIconSelected: '#58A6FF',
+    text: '#EAECEF',
+    background: '#181A20',
+    tint: '#F0B90B',
+    icon: '#848E9C',
+    tabIconDefault: '#848E9C',
+    tabIconSelected: '#F0B90B',
   },
 };
 
-// Colores semánticos de la app
 export const AppColors = {
-  background: '#0B141C',
-  surface: '#141C24',
-  surfaceHigh: '#222B33',
-  surfaceBright: '#313A43',
-  textPrimary: '#DAE3EE',
-  textSecondary: '#C0C7D4',
-  textMuted: '#8B919D',
-  primary: '#58A6FF',
-  positive: '#67DF70',
-  negative: '#FF7B70',
-  border: '#414752',
+  background: '#181A20',
+  surface: '#1E2329',
+  surfaceHigh: '#2B3139',
+  surfaceBright: '#363C45',
+  textPrimary: '#EAECEF',
+  textSecondary: '#B7BDC6',
+  textMuted: '#848E9C',
+  primary: '#F0B90B',
+  primaryDark: '#C99400',
+  positive: '#0ECB81',
+  negative: '#F6465D',
+  border: '#2B3139',
 };
 
 export const Fonts = Platform.select({

@@ -37,9 +37,7 @@ export function AboutSection({ title, description }) {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: AppColors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: AppColors.border,
+    borderRadius: 8,
     overflow: 'hidden',
   },
   header: {

@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 
 import { AboutSection } from '@/components/about-section';
 import { SupplyBar } from '@/components/supply-bar';
+import { TradeModal } from '@/components/trade-modal';
 import { AppColors, Fonts } from '@/constants/theme';
 import { useFavorites } from '@/context/favorites-context';
 import { getCryptoDetail } from '@/services/crypto';
@@ -57,6 +58,7 @@ export default function DetailScreen() {
   const [coin, setCoin] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [tradeMode, setTradeMode] = useState(null);
 
   const favorite = isFavorite(id);
 
@@ -114,7 +116,7 @@ export default function DetailScreen() {
           <Ionicons
             name={favorite ? 'star' : 'star-outline'}
             size={26}
-            color={favorite ? '#FFD700' : AppColors.textMuted}
+            color={favorite ? AppColors.primary : AppColors.textMuted}
           />
         </Pressable>
       </View>
@@ -122,7 +124,7 @@ export default function DetailScreen() {
       {/* Logo y precio principal */}
       <View style={styles.priceHero}>
         <Image source={coin.image?.large} style={styles.logo} contentFit="cover" />
-        <Text style={styles.liveLabel}>LIVE PRICE</Text>
+        <Text style={styles.liveLabel}>PRECIO EN VIVO</Text>
         <Text style={styles.priceText}>{formatPrice(price)}</Text>
         <View style={styles.changeRow}>
           <Ionicons
@@ -179,17 +181,26 @@ export default function DetailScreen() {
         description={coin.description?.en}
       />
 
-      {/* Botones decorativos */}
+      {/* Botones de operación */}
       <View style={styles.buttonsRow}>
-        <Pressable style={styles.buyButton}>
-          <Ionicons name="add" size={18} color="#fff" />
-          <Text style={styles.buyText}>Buy {coin.symbol?.toUpperCase()}</Text>
+        <Pressable style={styles.buyButton} onPress={() => setTradeMode('buy')}>
+          <Text style={styles.buyText}>Comprar {coin.symbol?.toUpperCase()}</Text>
         </Pressable>
-        <Pressable style={styles.tradeButton}>
-          <Ionicons name="swap-horizontal" size={18} color={AppColors.textPrimary} />
-          <Text style={styles.tradeText}>Trade</Text>
+        <Pressable style={styles.tradeButton} onPress={() => setTradeMode('sell')}>
+          <Text style={styles.tradeText}>Operar</Text>
         </Pressable>
       </View>
+
+      <TradeModal
+        visible={tradeMode !== null}
+        mode={tradeMode ?? 'buy'}
+        coinId={id}
+        symbol={coin.symbol}
+        name={coin.name}
+        image={coin.image?.large ?? coin.image?.small}
+        price={price}
+        onClose={() => setTradeMode(null)}
+      />
     </ScrollView>
   );
 }
@@ -243,7 +254,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts?.mono,
   },
   priceText: {
-    fontSize: 42,
+    fontSize: 36,
     fontWeight: '700',
     color: AppColors.textPrimary,
   },
@@ -270,9 +281,7 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     backgroundColor: AppColors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: AppColors.border,
+    borderRadius: 8,
     padding: 14,
     gap: 4,
   },
@@ -301,25 +310,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 6,
     backgroundColor: AppColors.primary,
-    borderRadius: 12,
+    borderRadius: 8,
     paddingVertical: 14,
   },
   buyText: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#fff',
+    fontWeight: '700',
+    color: AppColors.background,
   },
   tradeButton: {
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 6,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: AppColors.border,
+    borderRadius: 8,
+    backgroundColor: AppColors.surfaceHigh,
     paddingVertical: 14,
   },
   tradeText: {

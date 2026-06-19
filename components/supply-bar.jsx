@@ -38,9 +38,7 @@ export function SupplyBar({ circulating, max }) {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: AppColors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: AppColors.border,
+    borderRadius: 8,
     padding: 14,
     gap: 8,
   },

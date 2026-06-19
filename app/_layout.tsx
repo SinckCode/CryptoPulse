@@ -1,15 +1,18 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { AppColors } from '@/constants/theme';
 import { FavoritesProvider } from '@/context/favorites-context';
+import { WalletProvider } from '@/context/wallet-context';
 
 export default function RootLayout() {
   return (
     <FavoritesProvider>
+      <WalletProvider>
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: '#0B141C' },
-          headerTintColor: '#DAE3EE',
-          contentStyle: { backgroundColor: '#0B141C' },
+          headerStyle: { backgroundColor: AppColors.background },
+          headerTintColor: AppColors.textPrimary,
+          contentStyle: { backgroundColor: AppColors.background },
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -18,10 +21,13 @@ export default function RootLayout() {
           options={{
             presentation: 'modal',
             title: 'Detalle',
+            headerStyle: { backgroundColor: AppColors.background },
+            headerTintColor: AppColors.textPrimary,
           }}
         />
       </Stack>
       <StatusBar style="light" />
+      </WalletProvider>
     </FavoritesProvider>
   );
 }

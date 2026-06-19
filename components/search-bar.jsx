@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { AppColors } from '@/constants/theme';
 
-export function SearchBar({ value, onChangeText, placeholder = 'Buscar activos...' }) {
+export function SearchBar({ value, onChangeText, placeholder = 'Buscar criptomonedas...' }) {
   return (
     <View style={styles.container}>
       <Ionicons name="search" size={18} color={AppColors.textMuted} style={styles.icon} />
@@ -23,19 +23,17 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: AppColors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: AppColors.border,
-    paddingHorizontal: 14,
-    height: 48,
+    backgroundColor: AppColors.surfaceHigh,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    height: 40,
   },
   icon: {
-    marginRight: 10,
+    marginRight: 8,
   },
   input: {
     flex: 1,
-    fontSize: 16,
+    fontSize: 14,
     color: AppColors.textPrimary,
   },
 });

@@ -44,6 +44,7 @@ yarn-error.*
 # IDE
 .vscode/
 .idea/
+.claude/
 
 # Windows
 Thumbs.db

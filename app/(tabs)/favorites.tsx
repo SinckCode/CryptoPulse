@@ -28,7 +28,7 @@ export default function FavoritesScreen() {
   async function onRefresh() {
     setRefreshing(true);
     try {
-      const data = await getCryptoMarkets();
+      const data = await getCryptoMarkets(50, { force: true });
       setCryptos(data);
     } catch (e) {
       // silenciar
@@ -49,20 +49,26 @@ export default function FavoritesScreen() {
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
-      {/* Header */}
       <View style={styles.titleRow}>
         <View style={styles.logoRow}>
-          <Ionicons name="star" size={24} color={AppColors.primary} />
-          <Text style={styles.appName}>Favorites</Text>
+          <View style={styles.logoBadge}>
+            <Ionicons name="star" size={18} color={AppColors.background} />
+          </View>
+          <Text style={styles.appName}>Favoritos</Text>
         </View>
+        {favCryptos.length > 0 && (
+          <Text style={styles.count}>{favCryptos.length}</Text>
+        )}
       </View>
 
       {favCryptos.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Ionicons name="star-outline" size={64} color={AppColors.textMuted} />
-          <Text style={styles.emptyTitle}>No tienes favoritos aún</Text>
+          <View style={styles.emptyIcon}>
+            <Ionicons name="star-outline" size={40} color={AppColors.primary} />
+          </View>
+          <Text style={styles.emptyTitle}>Sin favoritos</Text>
           <Text style={styles.emptySubtitle}>
-            Agrega criptomonedas desde el mercado{'\n'}o desde el detalle de cada moneda
+            Toca la estrella en el detalle de una moneda para agregarla aquí
           </Text>
         </View>
       ) : (
@@ -73,7 +79,7 @@ export default function FavoritesScreen() {
           refreshing={refreshing}
           onRefresh={onRefresh}
           renderItem={({ item }) => <CryptoCard coin={item} />}
-          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+          ItemSeparatorComponent={null}
         />
       )}
     </View>
@@ -88,6 +94,7 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
@@ -96,13 +103,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
+  logoBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    backgroundColor: AppColors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   appName: {
-    fontSize: 26,
+    fontSize: 22,
     fontWeight: '700',
     color: AppColors.textPrimary,
   },
+  count: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: AppColors.primary,
+    backgroundColor: 'rgba(240,185,11,0.12)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
   list: {
-    padding: 16,
+    paddingHorizontal: 16,
     paddingBottom: 32,
   },
   center: {
@@ -117,16 +141,25 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 40,
   },
+  emptyIcon: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: 'rgba(240,185,11,0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
   emptyTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '600',
     color: AppColors.textPrimary,
     textAlign: 'center',
   },
   emptySubtitle: {
-    fontSize: 15,
+    fontSize: 14,
     color: AppColors.textMuted,
     textAlign: 'center',
-    lineHeight: 22,
+    lineHeight: 20,
   },
 });
